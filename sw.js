@@ -1,5 +1,5 @@
 // Service worker : l'app s'ouvre même sans réseau (dernière carte connue).
-const VERSION = 'ih-v1';
+const VERSION = 'ih-v2';
 const SHELL = [
   './', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png',

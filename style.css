@@ -11,13 +11,16 @@
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--ink);color:var(--txt);
-  font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden}
+  font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;overflow:hidden;
+  -webkit-text-size-adjust:100%;-webkit-font-smoothing:antialiased}
+body{position:relative}
 [hidden]{display:none!important}
 a{color:#9db7ff}
 code{background:var(--ink2);padding:1px 5px;border-radius:5px;font-size:.88em;overflow-wrap:anywhere}
 .c-red{color:var(--red)}.c-green{color:var(--green)}.c-gray{color:var(--gray)}
 .muted{color:var(--muted)}.small{font-size:13px}
-.screen{position:fixed;inset:0;display:flex;flex-direction:column}
+/* Pas de position:fixed + inset:0 : iOS (app installée) le rogne à une hauteur trop courte */
+.screen{position:absolute;top:0;left:0;right:0;height:100%;display:flex;flex-direction:column}
 
 /* Démarrage */
 #setup{overflow-y:auto;align-items:center;justify-content:flex-start;
@@ -43,12 +46,16 @@ input:focus{border-color:var(--green);box-shadow:0 0 0 3px #22c55e33}
 .help ol{padding-left:20px}.help li{margin-bottom:6px}
 
 /* Barre haute */
-.top{display:flex;align-items:center;gap:12px;padding:calc(var(--safe-t) + 8px) 14px 8px;background:var(--ink);border-bottom:1px solid var(--line);z-index:5}
-.who{flex:1;display:flex;flex-direction:column;line-height:1.2}
-.pseudo{font-weight:700;font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.meta{font-size:13px;color:var(--muted)}
-.progress-pill{background:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-.progress-pill span{color:var(--green)}.progress-pill small{color:var(--muted);font-weight:500}
+.top{display:flex;align-items:center;gap:12px;padding:calc(var(--safe-t) + 12px) 16px 12px;background:var(--ink);border-bottom:1px solid var(--line);z-index:5;flex:none}
+.avatar{width:44px;height:44px;flex:none;border-radius:12px;background:#22c55e1f;display:grid;place-items:center}
+.avatar svg{width:28px;height:21px;color:var(--green)}
+.who{flex:1;display:flex;flex-direction:column;line-height:1.2;gap:2px}
+.pseudo{font-weight:800;font-size:22px;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:15px;color:#c9c6da;font-variant-numeric:tabular-nums}
+.progress-pill{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.progress-pill .n{font-size:22px;font-weight:800;color:var(--green)}
+.progress-pill .n small{font-size:15px;color:var(--muted);font-weight:600}
+.progress-pill .l{font-size:12px;color:var(--muted);font-weight:600}
 
 main{flex:1;position:relative;overflow:hidden}
 .view{position:absolute;inset:0;display:none;overflow-y:auto;-webkit-overflow-scrolling:touch}
@@ -61,13 +68,13 @@ h2 small{font-size:15px;color:var(--muted);font-weight:500}
 h3{font-size:18px;margin:24px 0 10px}
 
 /* Carte : filtres, légende, bouton localisation */
-.chips{position:absolute;top:10px;left:10px;right:10px;display:flex;gap:6px;z-index:500;flex-wrap:wrap}
-.chip{min-height:38px;padding:0 14px;border-radius:999px;border:0;background:#ffffffee;color:#1d1b29;font-weight:600;font-size:14px;line-height:1;font-family:inherit;box-shadow:0 2px 8px #0003;cursor:pointer}
+.chips{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:8px;z-index:500;flex-wrap:wrap}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#fffffff2;color:#1d1b29;font-weight:700;font-size:16px;line-height:1;font-family:inherit;box-shadow:0 2px 10px #0003;cursor:pointer}
 .chip.on{background:var(--ink);color:#fff}
-.legend{position:absolute;left:10px;bottom:12px;z-index:500;display:flex;flex-direction:column;gap:3px;background:#14121fe6;padding:8px 11px;border-radius:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.legend{position:absolute;left:10px;bottom:12px;z-index:500;display:flex;flex-direction:column;gap:3px;background:#14121fe6;padding:10px 13px;border-radius:14px;font-size:15px;font-variant-numeric:tabular-nums}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;vertical-align:-1px;border:1.5px solid #fff}
 .dot.red{background:var(--red)}.dot.green{background:var(--green)}.dot.gray{background:var(--gray)}
-.fab{position:absolute;right:12px;bottom:14px;z-index:500;width:54px;height:54px;border-radius:50%;border:0;background:#fff;box-shadow:0 3px 12px #0004;display:grid;place-items:center;cursor:pointer}
+.fab{position:absolute;right:14px;bottom:16px;z-index:500;width:58px;height:58px;border-radius:50%;border:0;background:#fff;box-shadow:0 3px 12px #0004;display:grid;place-items:center;cursor:pointer}
 .fab svg{width:26px;height:26px;fill:var(--blue);stroke:var(--blue);stroke-width:2;stroke-linecap:round}
 .fab.follow{background:var(--blue)}.fab.follow svg{fill:#fff;stroke:#fff}
 
@@ -89,7 +96,7 @@ h3{font-size:18px;margin:24px 0 10px}
 .list .arrow svg{width:18px;height:18px;fill:var(--red);transition:transform .3s}
 .list .body{flex:1}
 .list .id{font-weight:700}
-.list .sub{font-size:13px;color:var(--muted)}
+.list .sub{font-size:14px;color:var(--muted)}
 .list .dist{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #near-start{margin-top:8px}
 
@@ -98,7 +105,7 @@ h3{font-size:18px;margin:24px 0 10px}
 .hist img,.hist .ph{width:52px;height:52px;border-radius:10px;object-fit:cover;background:var(--ink2);flex:none;image-rendering:pixelated}
 .hist .body{flex:1}
 .hist .id{font-weight:700}
-.hist .sub{font-size:13px;color:var(--muted)}
+.hist .sub{font-size:14px;color:var(--muted)}
 .hist .pts{font-weight:700;color:var(--green);font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
@@ -115,12 +122,14 @@ h3{font-size:18px;margin:24px 0 10px}
 .actions{display:grid;gap:10px;margin:24px 0 12px}
 
 /* Onglets */
-.tabs{display:flex;background:var(--ink);border-top:1px solid var(--line);padding-bottom:var(--safe-b);z-index:5}
-.tabs button{flex:1;background:none;border:0;color:var(--muted);font-weight:600;font-size:11px;line-height:1;font-family:inherit;padding:8px 0 9px;min-height:54px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
-.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.tabs{display:flex;flex:none;background:var(--ink);border-top:1px solid var(--line);padding:6px 6px max(8px,var(--safe-b));z-index:5}
+.tabs button{flex:1;background:none;border:0;color:var(--muted);font-weight:600;font-size:12px;line-height:1;font-family:inherit;padding:4px 0 6px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;cursor:pointer}
+.tabs .ic{width:60px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .2s}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
 .tabs button.on{color:var(--green)}
+.tabs button.on .ic{background:#22c55e26}
 
-#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 76px);transform:translate(-50%,20px);background:#fff;color:#14121f;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 4px 18px #0005;opacity:0;pointer-events:none;transition:.25s;z-index:2000;max-width:90vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(var(--safe-b) + 90px);transform:translate(-50%,20px);background:#fff;color:#14121f;padding:10px 16px;border-radius:12px;font-weight:600;font-size:14px;box-shadow:0 4px 18px #0005;opacity:0;pointer-events:none;transition:.25s;z-index:2000;max-width:90vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 .loading{position:fixed;inset:0;background:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3000;color:var(--muted)}
 .loading.off{display:none}
