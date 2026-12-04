@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Invader Hunt</title>
+<meta name="theme-color" content="#14121f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Invader Hunt">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Écran de démarrage : saisie de l'UUID -->
+<section id="setup" class="screen" hidden>
+  <div class="setup-card">
+    <svg class="logo" viewBox="0 0 11 8" aria-hidden="true"><use href="#alien"/></svg>
+    <h1>Invader Hunt</h1>
+    <p class="lead">Ta carte de chasse : <b class="c-red">à flasher</b>, <b class="c-green">flashés</b>, <b class="c-gray">non flashables</b>.</p>
+    <form id="setup-form" novalidate>
+      <label for="uid-input">Ton UUID Flash Invaders</label>
+      <input id="uid-input" name="uid" autocomplete="off" autocapitalize="characters" spellcheck="false"
+             placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" inputmode="text">
+      <p id="setup-error" class="error" role="alert"></p>
+      <button type="submit" class="btn primary" id="setup-btn">Commencer la chasse</button>
+    </form>
+    <details class="help">
+      <summary>Où trouver mon UUID ?</summary>
+      <p>L'app officielle ne l'affiche pas. Le plus simple sur iPhone :</p>
+      <ol>
+        <li>Installe <b>Proxyman</b> (App Store, gratuit) et active le VPN local qu'il propose.</li>
+        <li>Installe puis <b>approuve</b> son certificat : Réglages → Général → Informations → Réglages des certificats.</li>
+        <li>Ouvre <b>Flash Invaders</b>, va sur ton profil, puis reviens dans Proxyman.</li>
+        <li>Ouvre une requête vers <code>api.space-invaders.com</code> et copie la valeur après <code>uid=</code> (ou l'URL entière : l'app en extrait l'UUID).</li>
+        <li>Ensuite, désactive Proxyman et supprime son profil et son certificat.</li>
+      </ol>
+      <p class="muted">L'UUID reste uniquement sur ton téléphone. Il ne donne qu'un accès en lecture à ta galerie.</p>
+    </details>
+  </div>
+</section>
+
+<!-- Application -->
+<section id="app" class="screen" hidden>
+  <header class="top">
+    <div class="who">
+      <span id="player-name" class="pseudo">…</span>
+      <span id="player-meta" class="meta"></span>
+    </div>
+    <div class="progress-pill" title="Progression"><span id="pill-count">0</span><small id="pill-total">/0</small></div>
+  </header>
+
+  <main>
+    <div id="view-map" class="view active">
+      <div id="map"></div>
+      <div class="chips" role="group" aria-label="Filtre">
+        <button data-f="all" class="chip on">Tous</button>
+        <button data-f="todo" class="chip">À flasher</button>
+        <button data-f="done" class="chip">Flashés</button>
+      </div>
+      <div class="legend">
+        <span><i class="dot red"></i><b id="lg-red">0</b> à flasher</span>
+        <span><i class="dot green"></i><b id="lg-green">0</b> flashés</span>
+        <span><i class="dot gray"></i><b id="lg-gray">0</b> non flashables</span>
+      </div>
+      <button id="locate-btn" class="fab" aria-label="Me localiser">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7" fill="none"/></svg>
+      </button>
+    </div>
+
+    <div id="view-near" class="view">
+      <div class="pad">
+        <h2>À flasher autour de moi</h2>
+        <p id="near-status" class="muted">Active la localisation pour voir les invaders manquants les plus proches.</p>
+        <button id="near-start" class="btn primary">Activer la localisation</button>
+        <ul id="near-list" class="list"></ul>
+      </div>
+    </div>
+
+    <div id="view-history" class="view">
+      <div class="pad">
+        <h2>Mon historique <small id="hist-count"></small></h2>
+        <input id="hist-search" type="search" placeholder="Rechercher (ex. PA_, Lyon, 2024)" autocomplete="off">
+        <div id="hist-list"></div>
+      </div>
+    </div>
+
+    <div id="view-profile" class="view">
+      <div class="pad">
+        <div class="stats">
+          <div><b id="st-score">–</b><span>points</span></div>
+          <div><b id="st-rank">–</b><span>rang</span></div>
+          <div><b id="st-found">–</b><span>flashés</span></div>
+          <div><b id="st-todo">–</b><span>à flasher</span></div>
+        </div>
+        <h3>Progression par ville</h3>
+        <input id="city-search" type="search" placeholder="Filtrer les villes" autocomplete="off">
+        <ul id="city-list" class="cities"></ul>
+        <div class="actions">
+          <button id="refresh-btn" class="btn primary">Actualiser mes flashs</button>
+          <button id="logout-btn" class="btn ghost">Changer d'UUID</button>
+        </div>
+        <p id="data-info" class="muted small"></p>
+        <p class="muted small">Positions et statuts : base communautaire <a href="https://github.com/kerhogo/invader-radar" target="_blank" rel="noopener">invader-radar</a> (Space Invaders World Database, OpenStreetMap, Invader Spotter), mise à jour quotidienne. Flashs : API Flash Invaders. Application non officielle.</p>
+      </div>
+    </div>
+  </main>
+
+  <nav class="tabs">
+    <button data-v="map" class="on"><svg viewBox="0 0 24 24"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"/></svg>Carte</button>
+    <button data-v="near"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>Proches</button>
+    <button data-v="history"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Historique</button>
+    <button data-v="profile"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></svg>Profil</button>
+  </nav>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="loading" class="loading"><svg class="logo pulse" viewBox="0 0 11 8" aria-hidden="true"><use href="#alien"/></svg><p id="loading-text">Chargement…</p></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="alien" viewBox="0 0 11 8">
+    <path fill="currentColor" d="M3 0h1v1H3zM7 0h1v1H7zM2 1h7v1H2zM1 2h2v1H1zM4 2h3v1H4zM8 2h2v1H8zM0 3h11v1H0zM0 4h1v2H0zM2 4h7v1H2zM10 4h1v2h-1zM2 5h1v1H2zM8 5h1v1H8zM3 6h2v1H3zM6 6h2v1H6zM1 7h2v1H1zM8 7h2v1H8z"/>
+  </symbol>
+</svg>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>
